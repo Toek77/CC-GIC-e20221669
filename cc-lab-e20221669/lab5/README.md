@@ -2,7 +2,7 @@
 
 ## Student Information
 
-- **Name:** TakToek
+- **Name:** Tak Toek
 - **Student ID:** e20221669
 - **Region:** US East (N. Virginia) — us-east-1
 
@@ -22,7 +22,7 @@ I created a security group named `aws-database-options-security-group` with the 
 
 The default outbound rule allows all traffic.
 
-![Security Group](images/01-security-group.png)
+![Security Group](Images/01-security-group.png)
 
 ## 3. Launch an EC2 Instance
 
@@ -38,7 +38,7 @@ I launched an EC2 instance to host the frontend and backend of the social media 
 
 I used a user data script to install the required software and clone the application repository.
 
-![EC2 Instance](images/02-ec2-running.png)
+![EC2 Instance](Images/02-ec2-running.png)
 
 ## 4. Create an S3 Bucket
 
@@ -46,7 +46,7 @@ I created an Amazon S3 bucket with the prefix `clab-imagestore` to store media f
 
 I disabled Block Public Access and configured a bucket policy that allows public read access to objects for this lab.
 
-![S3 Bucket](images/03-s3-bucket.png)
+![S3 Bucket](Images/03-s3-bucket.png)
 
 ## 5. Create an RDS MySQL Database
 
@@ -63,7 +63,7 @@ I created an Amazon RDS MySQL database to store the relationship between users a
 - Master username: `admin`
 - Enhanced Monitoring: Disabled
 
-![RDS MySQL](images/04-rds-sql.png)
+![RDS MySQL](Images/04-rds-sql.png)
 
 I connected to the database through the EC2 terminal and created the following table:
 
@@ -91,7 +91,7 @@ I created an Amazon Aurora MySQL database to store user account information.
 - Master username: `admin`
 - Enhanced Monitoring: Disabled
 
-![Aurora MySQL](images/05-aurora-cluster.png)
+![Aurora MySQL](Images/05-aurora-cluster.png)
 
 I connected to the Aurora writer endpoint and created the following table:
 
@@ -118,7 +118,7 @@ I created an Amazon DynamoDB table to store the details of user posts.
 
 The table stores post IDs, titles, content, and optional media URLs.
 
-![DynamoDB Table](images/06-dynamodb-table.png)
+![DynamoDB Table](Images/06-dynamodb-table.png)
 
 ## 8. Configure and Start the Application
 
@@ -144,7 +144,7 @@ npm start
 
 The frontend runs on port 5173, and the FastAPI backend runs on port 8000.
 
-![Application Startup](images/07-app-start.png)
+![Application Startup](Images/07-app-start.png)
 
 ## 9. Access the Application
 
@@ -156,7 +156,7 @@ Application URL:
 http://<EC2-PUBLIC-IP>:5173
 ```
 
-![Application in Browser](images/08-app-browser.png)
+![Application in Browser](Images/08-app-browser.png)
 
 ## 10. Conclusion
 
@@ -184,7 +184,7 @@ The final infrastructure consists of the following AWS resources:
 - Amazon Aurora MySQL database
 - Amazon DynamoDB table
 
-![Final Infrastructure](images/09-final-infrastructure.png)
+![Final Infrastructure](Images/09-final-infrastructure.png)
 
 ## 11. Application Testing
 
@@ -194,7 +194,7 @@ I created a sample post containing a title, content, and an image attachment.
 
 The application uses Aurora MySQL for user information, RDS MySQL for user-post relationships, DynamoDB for post details, and Amazon S3 for media storage.
 
-![Signup and Sample Post](images/10-signup-post.png)
+![Signup and Sample Post](Images/10-signup-post.png)
 
 ## 12. Errors and Troubleshooting
 
