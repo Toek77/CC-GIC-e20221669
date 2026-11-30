@@ -172,3 +172,53 @@ I learned how to:
 - Configure and deploy a React and FastAPI application.
 
 This lab helped me understand how different AWS services work together in a cloud-based application.
+
+## 10. Final Infrastructure
+
+The final infrastructure consists of the following AWS resources:
+
+- Amazon EC2 instance
+- EC2 Security Group
+- Amazon S3 bucket
+- Amazon RDS MySQL database
+- Amazon Aurora MySQL database
+- Amazon DynamoDB table
+
+![Final Infrastructure](images/09-final-infrastructure.png)
+
+## 11. Application Testing
+
+I successfully registered a user account and signed in to the social media application.
+
+I created a sample post containing a title, content, and an image attachment.
+
+The application uses Aurora MySQL for user information, RDS MySQL for user-post relationships, DynamoDB for post details, and Amazon S3 for media storage.
+
+![Signup and Sample Post](images/10-signup-post.png)
+
+## 12. Errors and Troubleshooting
+
+### Signup and Login Failure
+
+During application testing, both signup and login initially failed with a 500 Internal Server Error.
+
+
+### Cause
+
+After adding error logging to the backend, I identified the following MySQL authentication error:
+
+```text
+1045 (28000): Access denied for user 'admin'
+(using password: YES)
+```
+
+The backend could not authenticate successfully with the Aurora MySQL database.
+
+### Solution
+
+- Checked the Aurora database connection settings.
+- Corrected the Aurora authentication configuration in `backend.py`.
+- Restarted the application using `npm start`.
+- Tested the application again.
+
+After troubleshooting, I was able to sign in successfully.
