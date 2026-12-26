@@ -65,4 +65,90 @@ All ten responses returned `v2`, student ID `e20221669` and node `docker-desktop
 
 ## Part 2 — Amazon EKS
 
-The team lab is pending. The next test is to run Campus Tickets on two EKS worker nodes and check whether the site stays available when one node is drained.
+### Individual AWS deployment
+
+I repeated Tasks 6–10 in my own AWS Academy Learner Lab. Screenshots 05–09 show this three-pod deployment. The team exercise below used seven pods for the scaling and node drain tests.
+
+#### Task 6 — EKS cluster
+
+I created `tickets-eks` in `us-east-1`. The EKS console showed Kubernetes 1.37 and an active control plane.
+
+![EKS console showing the active tickets-eks cluster](images/05-eks-cluster.png)
+
+#### Task 7 — Container registry
+
+I built the v2 image in CloudShell and pushed it to the private `tickets-web` repository in Amazon ECR. The registry listed the `v2` tag and an image size of 8.23 MB.
+
+![The tickets-web repository in ECR with image tag v2](images/06-ecr-image.png)
+
+#### Task 8 — Worker nodes
+
+The managed node group `tickets-nodes` provided two `t3.medium` instances. Both workers reported `Ready` in the EKS console.
+
+![The two Ready workers in tickets-nodes](images/07-eks-nodes.png)
+
+#### Task 9 — Campus Tickets on AWS
+
+In CloudShell I changed the image reference to the ECR address and applied the manifests. All three replicas became ready. The same Service that used `localhost` on Docker Desktop received a Classic Load Balancer DNS name on EKS. Both instances were in service.
+
+The following address served Campus Tickets v2 on port 8080. The page showed student ID `e20221669` and pod `tickets-web-8cb98959d-7bf2s` on `ip-172-31-43-49.ec2.internal`.
+
+```text
+http://ab0d5688f850448a1880394a791a8aba-393140525.us-east-1.elb.amazonaws.com:8080
+```
+
+![EC2 load balancer details with two instances in service and the matching DNS name](images/08-load-balancer.png)
+
+#### Task 10 — Node drain
+
+I drained the worker that had served my browser request. Kubernetes evicted pod `7bf2s` and started its replacement, `b6dzj`, on the other worker. The other two pods kept their names. All three reported `1/1 Running` with zero restarts after the drain.
+
+| Worker | Pod suffixes before drain | Pod suffixes after drain |
+| --- | --- | --- |
+| `ip-172-31-43-49.ec2.internal` | `7bf2s` | None |
+| `ip-172-31-17-209.ec2.internal` | `fstfs`, `w4k6n` | `b6dzj`, `fstfs`, `w4k6n` |
+
+CloudShell reported temporary delays while evicting CoreDNS and metrics-server pods. The retries succeeded, and the final message confirmed that the node was drained.
+
+![CloudShell showing the pods before the drain, the drain command and the three running pods afterward](images/09-node-drain.png)
+
+I refreshed Campus Tickets after the drain and confirmed that the page still loaded while all three pods were on one worker. I then ran `kubectl uncordon ip-172-31-43-49.ec2.internal`. The next `kubectl get nodes` showed both workers as `Ready`.
+
+### Team exercise — Seven live tests
+
+**Team 4 · Room 22** — TEK CHANSETHA, TAK TOEK and TANG NAKRY
+
+Our team passed all seven live tests. The course dashboard also found all four AWS console pictures it checks (05–08). We used one AWS Academy Learner Lab for the team exercise.
+
+#### From Docker Desktop to the team cluster
+
+On Docker Desktop, the local node could use the image I built on my computer. On EKS, the two EC2 workers needed a registry they could reach. We used the `tickets-web:v2` image in Amazon ECR and set the image address and `TEAM_CODE` in the team's deployment. The manifests in this repository retain the local settings.
+
+| Component | Local lab | Team deployment in AWS |
+| --- | --- | --- |
+| Cluster | Docker Desktop with one node | `tickets-eks` in `us-east-1` with two worker nodes |
+| Image | Local `tickets-web:v2` | Amazon ECR repository `tickets-web`, tag `v2` |
+| Service | `localhost:8080` | AWS load balancer on port `8080` |
+| Traffic | Port `8080` to container port `80` | Same ports and pod selector |
+
+The team used the following address during the test. The load balancer was removed during cleanup.
+
+```text
+http://a18c9aecf86a84f53a64189c2e176770-812162209.us-east-1.elb.amazonaws.com:8080
+```
+
+#### Team test results
+
+| Test | Observed result |
+| --- | --- |
+| 1. Online | The page responded with our initial team code, `T4-8TUR`. |
+| 2. Load spreading | Three different pods answered at the same address. |
+| 3. Self-healing | A pod ending in `42pw2` replaced the one ending in `7rb89`. The address stayed the same. |
+| 4. Scaling | All seven requested pods answered through the Service. |
+| 5. Rolling update | The new code `T4-YM99` reached all seven pods. The monitor received all 160 responses during the update. |
+| 6. Node drain | All seven pods ran on the remaining node, and the page kept answering. |
+| 7. Clean-up | The monitor confirmed that the load balancer address no longer existed. |
+
+The drain showed why the second worker mattered. Before the drain, three pods ran on one worker and four on the other. Kubernetes could schedule replacements on the remaining worker while the Service kept the same address. On my single-node cluster, there would have been nowhere else to schedule those replacements.
+
+The live cleanup test checked the load balancer only. It could not verify deletion of the node group, the EKS cluster, the EC2 instances or the ECR repository.
